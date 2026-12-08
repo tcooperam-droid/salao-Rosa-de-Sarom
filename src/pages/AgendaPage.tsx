@@ -293,6 +293,8 @@ const AppointmentBlock = memo(function AppointmentBlock({
 
     // Touch: se mover mais de 10px antes do long press, cancela (vira scroll)
     if (e.pointerType !== "mouse" && !dragReady.current && dist > 10) {
+      // Marca como gesto de movimento para não abrir o modal no pointerup.
+      didDrag.current = true;
       cancelLongPress();
       return;
     }
@@ -307,14 +309,13 @@ const AppointmentBlock = memo(function AppointmentBlock({
   const handlePointerUp = useCallback((e: React.PointerEvent) => {
     const shouldOpen = !didDrag.current;
     cancelLongPress();
-    // Toque é reservado para arrastar. Soltar o dedo sem mover não abre
-    // acidentalmente a janela de edição.
-    if (e.pointerType !== "mouse") {
+    // Um toque curto abre o agendamento. Depois de um arraste, o modal fica
+    // bloqueado para não abrir ao soltar o dedo após mover o cartão.
+    if (shouldOpen && e.pointerType !== "mouse") {
       openedOnPointerUp.current = true;
-    } else if (shouldOpen) {
-      // O clique de mouse é tratado pelo onClick abaixo.
+      onClick();
     }
-  }, [cancelLongPress]);
+  }, [cancelLongPress, onClick]);
 
   const handleResizePointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
     e.preventDefault();
